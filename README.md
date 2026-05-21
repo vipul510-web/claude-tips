@@ -2,7 +2,7 @@
 
 > Customize the Claude Code spinner tips with live jokes, quotes, facts, or anything you want — no more "Tip: Connect Claude to your IDE".
 
-Claude Code shows a rotating tip while it thinks. This tool replaces those with fresh content fetched from the internet. Works with any Claude Code session automatically — run it once and it persists.
+Claude Code shows a rotating tip while it thinks. I got bored of seeing that since i spend a lot of time on Claude code everyday. This tool replaces those with fresh content fetched from the internet. Works with any Claude Code session automatically — run it once and it persists.
 
 ---
 
