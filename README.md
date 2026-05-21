@@ -9,7 +9,7 @@ Claude Code shows a rotating tip while it thinks. I got bored of seeing that sin
 ## Quick start
 
 ```bash
-git clone https://github.com/vipul510-web/claude-tips.git
+git clone https://github.com/vipulawl/claude-tips.git
 cd claude-tips
 python3 claude_tips.py --provider jokes
 ```
