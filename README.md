@@ -1,102 +1,26 @@
 # claude-tips
 
-Replace the default Claude Code spinner tips with live content from the internet — jokes, quotes, random facts, your own list, or any custom source.
+> Customize the Claude Code spinner tips with live jokes, quotes, facts, or anything you want — no more "Tip: Connect Claude to your IDE".
 
-## What it does
+Claude Code shows a rotating tip while it thinks. This tool replaces those with fresh content fetched from the internet. Works with any Claude Code session automatically — run it once and it persists.
 
-While Claude is thinking, it shows a tip like `Tip: Connect Claude to your IDE · /ide`. This tool replaces those with whatever you want.
+---
 
-## Setup
+## Quick start
 
 ```bash
+git clone https://github.com/vipul510-web/claude-tips.git
 cd claude-tips
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+python3 claude_tips.py --provider jokes
 ```
 
-## Usage
+That's it. Open any Claude Code session and you'll see jokes instead of tips.
 
-```bash
-# jokes (clean, family-friendly)
-python claude_tips.py --provider jokes
-
-# inspirational quotes
-python claude_tips.py --provider quotes
-
-# random facts
-python claude_tips.py --provider facts
-
-# your own list
-python claude_tips.py --provider custom --tips "Tip one" "Tip two" "Tip three"
-
-# fetch more tips
-python claude_tips.py --provider jokes --count 20
-
-# mix with Claude's default tips instead of replacing
-python claude_tips.py --provider quotes --keep-default
-
-# auto-refresh every hour (keeps tips fresh)
-python claude_tips.py --provider jokes --watch --interval 3600
-
-# disable all tips entirely
-python claude_tips.py --disable
-
-# restore Claude's default tips
-python claude_tips.py --reset
-```
-
-## Built-in providers
-
-| Provider | Source | API key needed |
-|----------|--------|----------------|
-| `jokes`  | [JokeAPI](https://jokeapi.dev) | No |
-| `quotes` | [ZenQuotes](https://zenquotes.io) | No |
-| `facts`  | [UselessFacts](https://uselessfacts.jsph.pl) | No |
-| `custom` | Your own list via `--tips` | No |
-
-## Adding your own provider
-
-Create a Python file that defines a function with this signature:
-
-```python
-# my_provider.py
-def fetch(count: int) -> list[str]:
-    # return a list of strings
-    return ["tip one", "tip two"]
-```
-
-Then register it:
-
-```python
-# add to claude_tips.py PROVIDERS dict
-from my_provider import fetch as my_fetch
-PROVIDERS["myprovider"] = my_fetch
-```
-
-Or pass it directly via `--provider-file`:
-
-```bash
-python claude_tips.py --provider-file my_provider.py --provider myprovider
-```
-
-## Auto-refresh on login
-
-Add this to your `~/.zshrc` to refresh tips every time you open a terminal:
-
-```zsh
-(cd ~/claude-tips && .venv/bin/python claude_tips.py --provider jokes --count 15 &)
-```
-
-Or set up a cron job to refresh hourly:
-
-```bash
-0 * * * * cd ~/claude-tips && .venv/bin/python claude_tips.py --provider jokes --count 15
-```
+---
 
 ## How it works
 
-Updates `~/.claude/settings.json` with `spinnerTipsOverride` — a native Claude Code setting. No monkey-patching or process injection.
+Claude Code reads `~/.claude/settings.json` at startup. This tool writes a `spinnerTipsOverride` key there with your content. No monkey-patching, no process injection — just a native Claude Code setting.
 
 ```json
 {
@@ -107,26 +31,117 @@ Updates `~/.claude/settings.json` with `spinnerTipsOverride` — a native Claude
 }
 ```
 
-## File structure
+---
 
-```
-claude-tips/
-├── claude_tips.py       # main script + built-in providers
-├── requirements.txt
-├── .env.example         # for providers that need API keys
-└── README.md
+## Does it persist across sessions?
+
+**Yes.** Run the script once and the tips stay until you reset them. The only reason to re-run is if you want a fresh batch of jokes/quotes.
+
+To auto-refresh every time you open a terminal, add this to your `~/.zshrc`:
+
+```zsh
+(cd ~/claude-tips && python3 claude_tips.py --provider jokes --count 15 > /dev/null 2>&1 &)
 ```
 
-## CLI flags
+Or set up a cron job to refresh hourly:
+
+```bash
+0 * * * * cd ~/claude-tips && python3 claude_tips.py --provider jokes --count 15
+```
+
+---
+
+## Built-in providers
+
+| Provider | Source | API key needed |
+|----------|--------|---------------|
+| `jokes`  | [JokeAPI](https://jokeapi.dev) — clean, programmer-friendly | No |
+| `quotes` | [ZenQuotes](https://zenquotes.io) | No |
+| `facts`  | [UselessFacts](https://uselessfacts.jsph.pl) | No |
+| `custom` | Your own list via `--tips` | No |
+
+All built-in providers are free with no API key required.
+
+---
+
+## Usage
+
+```bash
+# jokes (default)
+python3 claude_tips.py --provider jokes
+
+# quotes
+python3 claude_tips.py --provider quotes --count 15
+
+# random facts
+python3 claude_tips.py --provider facts --count 5
+
+# your own list
+python3 claude_tips.py --provider custom --tips "Tip one" "Tip two" "Tip three"
+
+# mix with Claude's default tips instead of replacing them
+python3 claude_tips.py --provider jokes --keep-default
+
+# auto-refresh every hour (keeps tips fresh)
+python3 claude_tips.py --provider jokes --watch --interval 3600
+
+# disable all tips entirely
+python3 claude_tips.py --disable
+
+# restore Claude's original default tips
+python3 claude_tips.py --reset
+```
+
+---
+
+## Adding your own provider
+
+Create a Python file with a `fetch` function:
+
+```python
+# my_provider.py
+import urllib.request, json
+
+def fetch(count: int) -> list[str]:
+    # fetch from wherever you want — news API, RSS, a local file, anything
+    data = json.loads(urllib.request.urlopen("https://your-api.com/endpoint").read())
+    return [item["text"] for item in data[:count]]
+```
+
+Run it:
+
+```bash
+python3 claude_tips.py --provider-file my_provider.py
+```
+
+The only requirement is that `fetch(count: int) -> list[str]` is defined in the file.
+
+---
+
+## All CLI flags
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--provider` | `jokes` | Content provider to use |
+| `--provider` | `jokes` | Content provider: `jokes`, `quotes`, `facts`, `custom` |
+| `--provider-file` | — | Path to a Python file defining `fetch(count) -> list[str]` |
 | `--count` | `10` | Number of tips to fetch |
-| `--tips` | — | Custom tip strings (with `--provider custom`) |
-| `--keep-default` | false | Mix with Claude's built-in tips |
-| `--watch` | false | Keep running and refresh on interval |
-| `--interval` | `3600` | Refresh interval in seconds (watch mode) |
-| `--provider-file` | — | Path to a Python file with a custom provider |
-| `--disable` | — | Disable all spinner tips |
-| `--reset` | — | Restore Claude's default tips |
+| `--tips` | — | Tip strings for `--provider custom` |
+| `--keep-default` | false | Mix with Claude's built-in tips instead of replacing |
+| `--watch` | false | Keep running, refresh on `--interval` |
+| `--interval` | `3600` | Seconds between refreshes in watch mode |
+| `--disable` | — | Turn off all spinner tips |
+| `--reset` | — | Restore Claude's original default tips |
+
+---
+
+## Requirements
+
+- Python 3.9+
+- Claude Code CLI
+- No third-party packages — uses stdlib only (`urllib`, `json`, `pathlib`)
+
+---
+
+## License
+
+MIT
