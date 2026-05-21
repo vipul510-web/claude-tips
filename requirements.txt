@@ -1,0 +1,2 @@
+# No third-party dependencies — uses stdlib only (urllib, json, pathlib)
+# Add your own provider dependencies here if needed
